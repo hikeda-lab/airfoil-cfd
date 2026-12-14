@@ -1,0 +1,10 @@
+# 中島ら (1996) Table 1/2: 850 Hz の線形安定性解析値（実験値ではない）。PLAN.md から転記、原典で未照合。
+# side: suction=負圧面, pressure=圧力面。Re_delta = Ue δ*/ν。lambda=波長 [mm], G=空間成長率 [1/mm]。
+# どちらが Table 1 / Table 2 かは原典で要確認（PLAN.md では 1 つの表にまとめられている）。
+x_mm,side,Re_delta,lambda_mm,G_per_mm,source,status
+65,suction,908,7.497,0.4113,Table 1/2,paper
+70,suction,1106,8.019,0.3548,Table 1/2,paper
+75,suction,1204,7.689,0.2842,Table 1/2,paper
+65,pressure,320,6.630,0.1297,Table 1/2,paper
+70,pressure,403,6.934,0.1551,Table 1/2,paper
+75,pressure,479,7.166,0.1521,Table 1/2,paper

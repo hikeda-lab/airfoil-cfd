@@ -1,0 +1,9 @@
+# 中島ら (1996) 図4: 排除厚さ δ* の概読値（正式なデジタイズ前）。PLAN.md から転記。
+# 読み取りの不確かさは未評価（暫定で ±0.05 mm 程度と見込む。デジタイズ時に更新）。
+x_mm,side,delta_star_mm,source,status
+65,suction,0.90,Fig.4,figure
+70,suction,1.13,Fig.4,figure
+75,suction,1.36,Fig.4,figure
+65,pressure,0.33,Fig.4,figure
+70,pressure,0.43,Fig.4,figure
+75,pressure,0.52,Fig.4,figure

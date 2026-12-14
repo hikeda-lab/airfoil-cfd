@@ -1,0 +1,93 @@
+# 中島ら (1996) 二次元静止翼の離散周波数騒音 — 再現計算の条件
+# 出典: 中島伸治・大蔦勝久・富沢正雄「二次元静止翼から発生する離散周波数騒音の研究
+#       （翼面上の境界層不安定）」日本機械学会論文集B編 62巻599号 (1996), pp.2702–2710, No.95-1470.
+#
+# 値の区分（status）:
+#   paper   … 原典に記載された値（PLAN.md 経由で転記。原典で再確認したら verified: true にする）
+#   figure  … 原典の図からの概読値（正式なデジタイズで更新する）
+#   assumed … 原典に無く、こちらで置いた仮定（感度解析の対象）
+#   derived … 上の値から計算した値
+#   unknown … 未確定。仮定を置いて感度を調べる
+# 単位は SI（長さ m、速度 m/s、周波数 Hz）。表・図の mm 値は experimental_data/*.csv に mm のまま置く。
+
+source:
+  citation: "中島伸治, 大蔦勝久, 富沢正雄, 日本機械学会論文集B編 62(599), 2702-2710 (1996), No.95-1470"
+  transcribed_from: benchmarks/nakashima1996/PLAN.md
+  verified_against_paper: false
+
+experiment:
+  airfoil:          {value: NACA0012, status: paper}
+  chord:            {value: 0.080, unit: m, status: paper}
+  alpha:            {value: 1.0, unit: deg, status: paper}
+  U_inf:            {value: 15.0, unit: m/s, status: paper}
+  nozzle_exit:      {value: [0.400, 0.200], unit: m, note: "吹出口 幅×高さ", status: paper}
+  turbulence_intensity: {value: 0.002, status: paper}
+  velocity_deviation:   {value: 0.01, note: "速度偏差 ±1%", status: paper}
+  freestream_turbulence_max_freq: {value: 32, unit: Hz, note: "乱れの支配周波数はこれ以下（図3, 4.1節）", status: paper}
+  microphone:
+    distance_from_te: {value: 1.0, unit: m, status: paper}
+    angle_to_flow:    {value: 90, unit: deg, status: paper}
+    side:             {value: null, status: unknown, note: "負圧面側か圧力面側か不明"}
+  acoustic:
+    peak_freq:        {value: 850, unit: Hz, status: paper}
+    other_peaks:      {value: [425, 1275, 1700, 2125], unit: Hz, status: paper}
+    OASPL:            {value: 69.5, unit: dB, status: paper, note: "≈0.0597 Pa rms"}
+    background_noise: {value: 41, unit: dB, status: paper}
+    bandwidth:        {value: null, status: unknown, note: "スペクトルの帯域幅不明 → 絶対比較に制約"}
+  unknown_geometry:
+    trailing_edge_thickness: {value: null, status: unknown}
+    effective_span:          {value: null, status: unknown}
+    distance_from_nozzle:    {value: null, status: unknown}
+    temperature:             {value: null, status: unknown}
+
+fluid:
+  nu:  {value: 1.5e-5, unit: m^2/s, status: assumed}
+  rho: {value: 1.225, unit: kg/m^3, status: assumed}
+  c0:  {value: 343.0, unit: m/s, status: assumed}
+
+derived:
+  Re_c: {value: 80000, status: derived, formula: "U_inf*chord/nu"}
+  Ma:   {value: 0.0437, status: derived, formula: "U_inf/c0"}
+
+stability:
+  # 原典の線形安定性解析（Orr–Sommerfeld, 時間固有値法）
+  equation: "(U-c)(D²-α²)φ - U''φ - (D²-α²)²φ/(iαRe) = 0   （原典式(2)）"
+  boundary_conditions: "φ = Dφ = 0（壁面・無限遠）"
+  nondimensionalization: "y = Y/δ*, U = u/Ue, Re = Ue δ*/ν（Re_delta）"
+  frequency: {value: 850, unit: Hz, status: paper}
+  mapping: {value: "zeta = tanh(alpha*y/3)", status: paper, note: "原典式(4)。差分一般化固有値問題は式(6)–(9)（本文未転記）"}
+  N_reference: {value: 125, status: paper, note: "PLAN.md の基準値。原典の値か要確認"}
+  iteration: "alpha = 2π f δ* / (Ue Re(c)) を反復（Re(c) は固有値の実部）"
+  wavelength: "lambda = 2π δ* / alpha"
+  growth_rate: "G = alpha Im(c) / (δ* Re(c))"
+  convergence_criterion: {value: null, status: unknown, note: "原典の収束条件を要確認"}
+  Ue:
+    value: null
+    status: unknown
+    note: >-
+      局所外縁速度は未確定。試作では U_inf=15 m/s を仮定。図4の δ* と Table の Re_delta から逆算すると
+      13〜15 m/s（experimental_data/fig4_displacement_thickness.csv と tests/test_nakashima_data.py 参照）。
+  profiles:
+    eq20:
+      formula: "U = 1 - exp(-1.10*y^3 + 0.440*y^2 - 0.0559*y)"
+      # U = 1 - exp(-P(y)), P の係数（高次から, numpy.polyval 用）
+      P_coeffs: [1.10, -0.440, 0.0559, 0.0]
+      status: paper
+      applies_to: {value: suction, status: assumed, note: "どの位置・面に対応するか原典で要確認"}
+    eq21:
+      formula: "U = 1 - exp(-0.01514*y^5 + 0.201*y^4 - 0.7139*y^3 + 0.2398*y^2 - 0.4854*y)"
+      P_coeffs: [0.01514, -0.201, 0.7139, -0.2398, 0.4854, 0.0]
+      status: paper
+      applies_to: {value: pressure, status: assumed, note: "どの位置・面に対応するか原典で要確認"}
+  table: experimental_data/table1_2_lsa_850Hz.csv
+
+targets:
+  # 比較対象（原典の図）
+  amplification_band_max: {value: [600, 1000], unit: Hz, status: paper, note: "図11 増幅率最大帯域"}
+  stabilization_freq:     {value: [1700, 2700], unit: Hz, status: paper, note: "図11 安定化周波数"}
+  experimental_wavelength: {value: 10, unit: mm, status: paper, note: "実験の波長（約）"}
+  figures: [4, 5, 6, 7, 8, 10, 11, 12]
+  provisional_tolerances:
+    # 原典の基準ではなく、こちらで置いた暫定目標
+    displacement_thickness: 0.15
+    lsa_lambda_G: 0.05
