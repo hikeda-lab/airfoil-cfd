@@ -22,10 +22,16 @@ docs/figures/*.vtk
 docs/figures/*.dat
 docs/figures/*.csv
 
+# 週報の図（日付名のフォルダが上の [0-9]*/ に当たるので戻す。週報から参照する分だけ複製して管理する）
+!docs/weekly/figures/[0-9]*/
+
 # 大容量データ（VTK 生データ＋レンダリングフレーム）
 docs/figures/vtk/
 docs/figures/les_paraview/
 docs/figures/les_paraview_mac/*.png
+docs/figures/les_paraview_t1*/frame_*.png
+# iTerm2 の画像表示ツール（プロジェクトの成果物ではない）
+docs/figures/imgcat
 
 # その他
 *.log
