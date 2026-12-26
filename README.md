@@ -59,3 +59,8 @@ uv run afcfd acoustics --case naca0012_les --U 30 --ref-len 1.0
 - **FW-H は標準 OpenFOAM に含まれない**。空力騒音は Curle + FFT を基本とし、FW-H は任意・互換性要検証
   （`aeroacoustics` スキル参照）。
 - 低 Re の失速・ヒステリシスは RANS では出にくく、遷移モデルや LES が必要になりうる。
+- **計算データの置き場**（openfoam-simops の `PLAN.md`、2026-12-27 から）: `cases/runs` は外付けSSDの
+  `/Volumes/SATECHI_SSD/openfoam-work/airfoil-cfd/runs` へのシンボリックリンク。内蔵ストレージには置かない。
+  - SSD 未接続のときはリンク先が見えないので、ケースの作成・読み込みは失敗する（内蔵に誤って書かない）。
+  - 解析が終わった run は HDD（`afcfd archive`）だけに残す。
+  - VM から計算するときは、SSD を Mac と同じパスで mount する（`multipass mount /Volumes/SATECHI_SSD/openfoam-work openfoam:/Volumes/SATECHI_SSD/openfoam-work`）。macOS の設定で multipassd に外付けボリュームへのアクセスを許可する必要がある。
