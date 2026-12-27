@@ -63,4 +63,4 @@ uv run afcfd acoustics --case naca0012_les --U 30 --ref-len 1.0
   `/Volumes/SATECHI_SSD/openfoam-work/airfoil-cfd/runs` へのシンボリックリンク。内蔵ストレージには置かない。
   - SSD 未接続のときはリンク先が見えないので、ケースの作成・読み込みは失敗する（内蔵に誤って書かない）。
   - 解析が終わった run は HDD（`afcfd archive`）だけに残す。
-  - VM から計算するときは、SSD を Mac と同じパスで mount する（`multipass mount /Volumes/SATECHI_SSD/openfoam-work openfoam:/Volumes/SATECHI_SSD/openfoam-work`）。macOS の設定で multipassd に外付けボリュームへのアクセスを許可する必要がある。
+  - VM から計算するときは、リポジトリと SSD を `multipass mount` ではなく、Mac の `sftp-server` と VM の `sshfs -o passive` でつなぐ（toffolo-crossflow-fan の `scripts/mount_workspace.sh` と同じ方法）。理由は2つある。`multipass mount` は multipassd / sshfs_server にフルディスクアクセスが無いと `/Volumes` を読めない。また、共有フォルダの外を指すリンク（`cases/runs`）を読ませない。
